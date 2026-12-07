@@ -1,0 +1,381 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202d7a">
+
+  <title>TOPIS | Examination Portal</title>
+
+  <link rel="icon" href="assets/school-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#home">
+    <img
+      src="assets/school-logo.png"
+      alt="TOPIS logo"
+      onerror="this.style.display='none'"
+    >
+
+    <span>
+      <strong>TOP PRIORITY</strong>
+      <small>INTERNATIONAL SCHOOLS</small>
+    </span>
+  </a>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#student-login">Student Login</a>
+    <a href="#help">Help</a>
+  </nav>
+</header>
+
+
+<main id="home">
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+
+    <div>
+      <p class="eyebrow">2026 / 2027 ACADEMIC SESSION</p>
+
+      <h1>
+        First Term<br>
+        <em>Examination</em>
+      </h1>
+
+      <p>
+        Welcome to the official digital examination portal
+        of Top Priority International Schools.
+      </p>
+
+      <div class="tags">
+        <span>FIRST TERM</span>
+        <span>2026–2027</span>
+        <span>TOPIS</span>
+      </div>
+    </div>
+
+    <div class="hero-mark" aria-hidden="true">
+      <div class="ring"></div>
+
+      <div class="exam-sheet">
+        TOPIS
+        <strong>EXAM</strong>
+        <span>✓</span>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- STUDENT LOGIN SECTION -->
+  <section class="login-section" id="student-login">
+
+    <div class="welcome">
+
+      <p class="eyebrow">CANDIDATE ACCESS</p>
+
+      <h2>
+        Ready to begin<br>
+        your examination?
+      </h2>
+
+      <p>
+        Use the examination details issued to you by the school.
+      </p>
+
+      <div class="notice">
+        <b>Before you log in</b>
+
+        <ul>
+          <li>Enter your correct Admission Number.</li>
+          <li>Use your examination PIN.</li>
+          <li>Enter the correct subject examination code.</li>
+          <li>Do not share your PIN or examination code.</li>
+        </ul>
+      </div>
+
+    </div>
+
+
+    <!-- LOGIN CARD -->
+    <section class="login-card">
+
+      <div class="card-title">
+
+        <span class="icon">↗</span>
+
+        <div>
+          <p class="eyebrow">STUDENT PORTAL</p>
+          <h2>Candidate Login</h2>
+          <p>Enter your details to continue.</p>
+        </div>
+
+      </div>
+
+
+      <form id="loginForm">
+
+        <!-- ADMISSION NUMBER -->
+        <label for="admissionNumber">
+          Admission Number
+        </label>
+
+        <input
+          id="admissionNumber"
+          type="text"
+          autocomplete="off"
+          placeholder="Enter your Admission Number"
+          required
+          maxlength="50"
+        >
+
+
+        <!-- STUDENT PIN -->
+        <label for="studentPin">
+          Examination PIN
+        </label>
+
+        <div class="secret-wrap">
+
+          <input
+            id="studentPin"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Enter your examination PIN"
+            required
+            maxlength="32"
+          >
+
+          <button
+            type="button"
+            id="togglePin"
+          >
+            Show
+          </button>
+
+        </div>
+
+
+        <!-- SUBJECT CODE -->
+        <label for="subjectCode">
+          Subject Examination Code
+        </label>
+
+        <input
+          id="subjectCode"
+          type="password"
+          autocomplete="off"
+          placeholder="Enter the subject examination code"
+          required
+          maxlength="40"
+        >
+
+
+        <!-- LOGIN BUTTON -->
+        <button
+          class="primary"
+          id="loginButton"
+          type="submit"
+        >
+          Login <span>→</span>
+        </button>
+
+      </form>
+
+
+      <p
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+
+      <div class="card-foot">
+        Authorised candidates only
+        <span>•</span>
+        Secure school access
+      </div>
+
+    </section>
+
+  </section>
+
+
+  <!-- EXAMINATION INTERFACE -->
+  <section class="exam-shell hidden" id="examShell">
+
+    <div class="exam-top">
+
+      <div>
+        <p class="eyebrow">
+          TOPIS • FIRST TERM EXAMINATION
+        </p>
+
+        <h2 id="examSubject">Examination</h2>
+
+        <p id="candidateLabel"></p>
+      </div>
+
+      <div class="timer">
+        <small>TIME REMAINING</small>
+        <strong id="timer">--:--</strong>
+      </div>
+
+    </div>
+
+
+    <!-- EXAM PROGRESS -->
+    <div class="exam-meta">
+
+      <span id="questionCount">
+        Question 1 of 60
+      </span>
+
+      <span id="progressText">
+        Answered: 0 | Unanswered: 60
+      </span>
+
+    </div>
+
+
+    <div class="progress-track">
+      <div id="progressBar"></div>
+    </div>
+
+
+    <!-- QUESTIONS AREA -->
+    <div class="exam-body">
+
+      <aside class="question-nav">
+
+        <h3>Question navigator</h3>
+
+        <p>
+          <i class="legend blue"></i>
+          Answered
+
+          <i class="legend red"></i>
+          Unanswered
+        </p>
+
+        <div
+          id="questionGrid"
+          class="question-grid"
+        ></div>
+
+      </aside>
+
+
+      <!-- QUESTION CARD -->
+      <article class="question-card">
+
+        <p
+          class="eyebrow"
+          id="questionNumber"
+        >
+          QUESTION 1
+        </p>
+
+        <h3 id="questionText">
+          Your examination questions will appear here
+          when the school publishes the paper.
+        </h3>
+
+        <div
+          id="options"
+          class="options"
+        ></div>
+
+
+        <!-- QUESTION CONTROLS -->
+        <div class="exam-controls">
+
+          <button
+            id="previousButton"
+            class="secondary"
+            type="button"
+          >
+            ← Previous <kbd>P</kbd>
+          </button>
+
+          <button
+            id="nextButton"
+            class="primary"
+            type="button"
+          >
+            Next <kbd>N</kbd> →
+          </button>
+
+        </div>
+
+      </article>
+
+    </div>
+
+
+    <!-- EXAMINATION FOOTER -->
+    <div class="exam-bottom">
+
+      <p>
+        Keyboard shortcuts:
+        <kbd>N</kbd> Next ·
+        <kbd>P</kbd> Previous ·
+        <kbd>S</kbd> Submit
+      </p>
+
+      <button
+        id="submitButton"
+        class="submit"
+        type="button"
+      >
+        Submit Examination <kbd>S</kbd>
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- HELP SECTION -->
+  <section class="help" id="help">
+
+    <h2>Need assistance?</h2>
+
+    <p>
+      If your login details do not work or your examination
+      is unavailable, contact the school administrator.
+    </p>
+
+  </section>
+
+</main>
+
+
+<!-- PAGE FOOTER -->
+<footer>
+
+  <span>
+    © 2026 Top Priority International Schools
+  </span>
+
+  <span>
+    In God we tap knowledge
+  </span>
+
+</footer>
+
+
+<!-- APPLICATION SCRIPT -->
+<script type="module" src="app.js"></script>
+
+</body>
+</html>

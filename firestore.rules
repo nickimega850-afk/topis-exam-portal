@@ -1,0 +1,51 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isActiveAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    // Students: active administrators only
+    match /students/{id} {
+      allow read, create, update, delete: if isActiveAdmin();
+    }
+
+    // Exams
+    match /exams/{id} {
+      allow read, write: if false;
+    }
+
+    // Exam attempts
+    match /examAttempts/{id} {
+      allow read, write: if false;
+    }
+
+    // Administrator authorization
+    match /admins/{id} {
+      allow read: if request.auth != null
+                  && request.auth.uid == id;
+      allow write: if false;
+    }
+
+    // Users
+    match /users/{id} {
+      allow read: if request.auth != null
+                  && request.auth.uid == id;
+      allow write: if false;
+    }
+
+    // Examination Management
+    match /examinations/{id} {
+      allow read, create, update, delete: if isActiveAdmin();
+    }
+
+    // Deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

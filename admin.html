@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#202d7a">
+<title>TOPIS | Admin Portal</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f3f5fb;
+  color: #202d7a;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: #202d7a;
+  color: white;
+  padding: 20px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  background: white;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.brand strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.brand small {
+  display: block;
+  font-size: 10px;
+  margin-top: 4px;
+  opacity: 0.8;
+}
+
+.topbar-label {
+  font-size: 12px;
+  opacity: 0.8;
+  letter-spacing: 1px;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+.welcome {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.badge {
+  display: inline-block;
+  background: #e5eaff;
+  color: #202d7a;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+
+.welcome h1 {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.welcome p {
+  color: #68718c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 12px 40px rgba(32,45,122,0.08);
+  border: 1px solid #e8eaf3;
+}
+
+.card h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.card-description {
+  color: #7a8198;
+  font-size: 13px;
+  margin-bottom: 26px;
+}
+
+form label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+form input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce1ef;
+  border-radius: 9px;
+  outline: none;
+  margin-bottom: 20px;
+  font-size: 14px;
+  background: #fbfcff;
+}
+
+form input:focus {
+  border-color: #202d7a;
+  box-shadow: 0 0 0 3px rgba(32,45,122,0.08);
+}
+
+.password-wrap {
+  display: flex;
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 65px;
+}
+
+.password-wrap button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  border: none;
+  background: none;
+  color: #202d7a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-button {
+  width: 100%;
+  background: #202d7a;
+  color: white;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.login-button:hover {
+  background: #3445a6;
+}
+
+.login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-top: 15px;
+  font-size: 13px;
+  text-align: center;
+  color: #b42318;
+}
+
+.security-note {
+  margin-top: 22px;
+  padding: 14px;
+  background: #f5f7ff;
+  border-radius: 9px;
+  color: #68718c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #8990a6;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 16px 5%;
+  }
+
+  .topbar-label {
+    font-size: 10px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .welcome h1 {
+    font-size: 27px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/school-logo.png" alt="TOPIS Logo">
+    <div>
+      <strong>TOP PRIORITY</strong>
+      <small>INTERNATIONAL SCHOOLS</small>
+    </div>
+  </div>
+
+  <span class="topbar-label">ADMINISTRATION</span>
+</header>
+
+<main>
+  <div class="login-container">
+
+    <div class="welcome">
+      <span class="badge">ADMINISTRATOR ACCESS</span>
+      <h1>Admin Portal</h1>
+      <p>Manage examinations, students and academic records.</p>
+    </div>
+
+    <div class="card">
+      <h2>Welcome back</h2>
+      <p class="card-description">
+        Sign in with your administrator credentials.
+      </p>
+
+      <form id="adminLoginForm">
+
+        <label for="adminUsername">Administrator Email</label>
+
+<input
+  type="email"
+  id="adminUsername"
+  placeholder="Enter administrator email"
+  autocomplete="username"
+  required
+>
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="adminPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+
+          <button type="button" id="togglePassword">
+            Show
+          </button>
+        </div>
+
+        <button class="login-button" id="adminLoginButton" type="submit">
+          Sign In →
+        </button>
+
+        <p id="adminStatus" class="status"></p>
+<button type="button" id="forgotPasswordButton">
+  Forgot Password?
+</button>
+      </form>
+
+      <div class="security-note">
+        🔒 Restricted access. This portal is intended for authorised
+        TOPIS school administrators only.
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  © 2026 Top Priority International Schools
+  <br><br>
+  In God we tap knowledge
+</footer>
+
+<script>
+const password = document.getElementById("adminPassword");
+const toggle = document.getElementById("togglePassword");
+
+toggle.onclick = () => {
+  password.type = password.type === "password" ? "text" : "password";
+  toggle.textContent = password.type === "password" ? "Show" : "Hide";
+};
+</script>
+
+<script type="module" src="admin.js"></script>
+</body>
+</html>

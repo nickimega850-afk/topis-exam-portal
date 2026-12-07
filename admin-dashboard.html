@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#202d7a">
+
+<title>TOPIS | Admin Dashboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f3f5fb;
+  color: #20243a;
+}
+
+header {
+  background: #202d7a;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+header h2 {
+  font-size: 20px;
+}
+
+header p {
+  font-size: 12px;
+  margin-top: 5px;
+  opacity: 0.85;
+}
+
+#logoutButton {
+  background: white;
+  color: #202d7a;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+main {
+  max-width: 1000px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.welcome {
+  margin-bottom: 25px;
+}
+
+.welcome h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.welcome p {
+  color: #666;
+}
+
+.status {
+  background: white;
+  border-left: 4px solid #202d7a;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+.section-title {
+  margin-bottom: 15px;
+  font-size: 19px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+  max-width: 500px;
+}
+
+.card h3 {
+  color: #202d7a;
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.card a {
+  display: inline-block;
+  background: #202d7a;
+  color: white;
+  text-decoration: none;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  padding: 35px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h2>TOPIS | ADMIN PORTAL</h2>
+    <p>2026/2027 Academic Session</p>
+  </div>
+
+  <button id="logoutButton">Logout</button>
+</header>
+
+<main>
+
+  <div class="welcome">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome to the TOPIS Examination Administration Portal.</p>
+  </div>
+
+  <div class="status" id="dashboardStatus">
+    Verifying administrator access...
+  </div>
+  
+  <h2 class="section-title">Administration</h2>
+
+<div class="card">
+  <h3>Examination Management</h3>
+
+  <p>
+    Create examinations, add questions, manage examination
+    settings and publish examinations for students.
+  </p>
+
+  <a href="exam-management.html">
+    Open Examination Management
+  </a>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+  <h3>Student Management</h3>
+
+  <p>
+    Register students, assign classes, manage school fee
+    status and activate or deactivate student records.
+  </p>
+
+  <a href="student-management.html">
+    Open Student Management
+  </a>
+</div>
+ 
+ </main>
+
+
+<footer>
+  TOPIS Examination Portal © 2026
+</footer>
+
+<script type="module" src="admin-dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,596 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#202d7a">
+  <title>TOPIS | Exam Management</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f5fb;
+      color: #202d7a;
+    }
+
+    header {
+      background: #202d7a;
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      margin-top: 5px;
+    }
+
+    .header-buttons,
+    .tabs,
+    .actions,
+    .exam-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .header-buttons button {
+      padding: 10px 14px;
+    }
+
+    .back-button {
+      background: white;
+      color: #202d7a;
+    }
+
+    .logout-button {
+      background: #e5eaff;
+      color: #202d7a;
+    }
+
+    main {
+      max-width: 1250px;
+      margin: auto;
+      padding: 25px 18px;
+    }
+
+    .heading {
+      margin-bottom: 25px;
+    }
+
+    .heading h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .heading p,
+    .muted {
+      color: #68718c;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .tabs {
+      margin-bottom: 22px;
+    }
+
+    .tabs button {
+      padding: 12px 18px;
+      border: 1px solid #dce1ef;
+      background: white;
+      color: #202d7a;
+    }
+
+    .tabs button.active {
+      background: #202d7a;
+      color: white;
+    }
+
+    .panel {
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px solid #e5e9f5;
+      box-shadow: 0 3px 12px rgba(0,0,0,.04);
+      margin-bottom: 22px;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    input,
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      border: 1px solid #dce1ef;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      background: #fbfcff;
+      color: #202d7a;
+      margin-bottom: 16px;
+    }
+
+    select {
+      min-height: 44px;
+      cursor: pointer;
+      appearance: auto;
+      -webkit-appearance: menulist;
+    }
+
+    select option {
+      background: white;
+      color: #202d7a;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #c7d2fe;
+      border-color: #202d7a;
+    }
+
+    .question-box {
+      background: #f7f8ff;
+      border: 1px solid #e1e6fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 10px;
+    }
+
+    .question-box h3 {
+      margin-bottom: 15px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary {
+      background: #202d7a;
+      color: white;
+      padding: 13px 17px;
+    }
+
+    .secondary {
+      background: #e8ecff;
+      color: #202d7a;
+      padding: 11px 15px;
+    }
+
+    .danger {
+      background: #ffe8e8;
+      color: #b42318;
+      padding: 9px 12px;
+    }
+
+    .question-preview {
+      margin-top: 25px;
+    }
+
+    .question-card,
+    .exam-card {
+      border: 1px solid #e2e6f3;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .question-card p,
+    .exam-card p {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+
+    .question-card small,
+    .exam-card small {
+      color: #68718c;
+    }
+
+    .question-card button {
+      margin-top: 10px;
+    }
+
+    .exam-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e7eaff;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .badge.published {
+      background: #e4f7e9;
+      color: #167534;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .status[data-type="error"] {
+      color: #b42318;
+    }
+
+    .status[data-type="success"] {
+      color: #167534;
+    }
+
+    .status[data-type="info"] {
+      color: #44516f;
+    }
+
+    .empty {
+      color: #68718c;
+      text-align: center;
+      padding: 25px;
+      border: 1px dashed #dce1ef;
+      border-radius: 10px;
+    }
+
+    .import-area {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid #dce1ef;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .import-area h3 {
+      margin-bottom: 8px;
+    }
+
+    .import-area p {
+      color: #68718c;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #8990a6;
+      font-size: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .grid,
+      .option-grid {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        padding: 18px 12px;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      header {
+        padding: 15px;
+      }
+
+      .heading h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    TOPIS
+    <small>EXAMINATION MANAGEMENT</small>
+  </div>
+
+  <div class="header-buttons">
+    <button class="back-button" type="button"
+      onclick="location.href='admin-dashboard.html'">
+      ← Dashboard
+    </button>
+
+    <button class="logout-button" id="logoutButton" type="button">
+      Logout
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="heading">
+    <h1>Examination Management</h1>
+    <p>Create examinations, add questions and publish them for students.</p>
+  </div>
+
+  <div class="tabs">
+    <button id="createTab" class="active" type="button">
+      + Create Examination
+    </button>
+
+    <button id="manageTab" type="button">
+      Manage Examinations
+    </button>
+  </div>
+
+  <!-- CREATE EXAMINATION -->
+  <section id="createSection">
+
+    <div class="panel">
+      <h2>Examination Details</h2>
+
+      <div class="grid">
+        <div>
+          <label for="examTitle">Examination Title</label>
+          <input id="examTitle" type="text"
+            placeholder="e.g. First Term Examination" required>
+        </div>
+
+        <div>
+          <label for="examClass">Class</label>
+          <select id="examClass" required>
+            <option value="">Select Class</option>
+            <option value="Pry 4">Pry 4</option>
+            <option value="Pry 5">Pry 5</option>
+            <option value="Pry 6">Pry 6</option>
+            <option value="JSS1">JSS1</option>
+            <option value="JSS2">JSS2</option>
+            <option value="JSS3">JSS3</option>
+            <option value="SSS1">SSS1</option>
+            <option value="SSS2">SSS2</option>
+            <option value="SSS3">SSS3</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="examSubject">Subject</label>
+          <input id="examSubject" type="text"
+            placeholder="e.g. Mathematics" required>
+        </div>
+
+        <div>
+          <label for="examTerm">Examination Term</label>
+          <select id="examTerm" required>
+            <option value="">Select Term</option>
+            <option value="First Term">First Term</option>
+            <option value="Second Term">Second Term</option>
+            <option value="Third Term">Third Term</option>
+            <option value="Mock Examination">Mock Examination</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="examYear">Academic Year</label>
+          <input id="examYear" type="text"
+            placeholder="2026/2027" required>
+        </div>
+
+        <div>
+          <label for="examDuration">Duration (minutes)</label>
+          <input id="examDuration" type="number"
+            min="1" placeholder="60" required>
+        </div>
+      <div>
+  <label for="subjectCode">Subject Code</label>
+  <input id="subjectCode" type="text"
+    placeholder="e.g. BIOLOGY" required>
+</div>
+
+      <label for="examInstructions">Instructions</label>
+      <textarea id="examInstructions"
+        placeholder="Instructions to students..."></textarea>
+    </div>
+
+    <!-- QUESTION BUILDER -->
+    <div class="panel">
+      <h2>Add Questions</h2>
+
+      <div class="question-box">
+        <h3>Multiple Choice Question</h3>
+
+        <label for="questionText">Question</label>
+        <textarea id="questionText"
+          placeholder="Type your question here..." required></textarea>
+
+        <div class="option-grid">
+          <div>
+            <label for="optionA">Option A</label>
+            <input id="optionA" type="text" placeholder="Option A">
+          </div>
+
+          <div>
+            <label for="optionB">Option B</label>
+            <input id="optionB" type="text" placeholder="Option B">
+          </div>
+
+          <div>
+            <label for="optionC">Option C</label>
+            <input id="optionC" type="text" placeholder="Option C">
+          </div>
+
+          <div>
+            <label for="optionD">Option D</label>
+            <input id="optionD" type="text" placeholder="Option D">
+          </div>
+        </div>
+
+        <label for="correctAnswer">Correct Answer</label>
+        <select id="correctAnswer" required>
+          <option value="">Select Correct Option</option>
+          <option value="A">Option A</option>
+          <option value="B">Option B</option>
+          <option value="C">Option C</option>
+          <option value="D">Option D</option>
+        </select>
+
+        <label for="questionMarks">Marks</label>
+        <input id="questionMarks" type="number" min="1" value="1">
+
+        <button class="primary" type="button" id="addQuestionButton">
+          + Add Question
+        </button>
+      </div>
+
+      <div class="import-area" id="wordImportArea">
+        <h3>Import Questions from Word</h3>
+        <p>
+          Select a .docx file containing numbered questions and options A, B,
+          C and D. Imported questions will need their correct answers selected
+          before the examination can be saved.
+        </p>
+
+        <label for="wordQuestionFile">Word document (.docx)</label>
+        <input id="wordQuestionFile" type="file" accept=".docx">
+
+        <button class="secondary" id="importWordButton" type="button">
+          Import Word Questions
+        </button>
+
+        <p id="wordImportMessage" class="status" aria-live="polite"></p>
+      </div>
+
+      <div class="question-preview">
+        <h3>Questions Added: <span id="questionCount">0</span> / 60</h3>
+        <div id="questionPreview">
+          <div class="empty">No questions added yet.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="secondary" id="clearExamButton" type="button">
+          Clear Form
+        </button>
+
+        <button class="primary" id="saveDraftButton" type="button">
+          Save as Draft
+        </button>
+
+        <button class="primary" id="publishExamButton" type="button">
+          Publish Examination
+        </button>
+      </div>
+
+      <p id="createStatus" class="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- MANAGE EXAMINATIONS -->
+  <section id="manageSection" class="hidden">
+    <div class="panel">
+      <h2>All Examinations</h2>
+
+      <div class="grid">
+        <div>
+          <label for="filterClass">Filter Class</label>
+          <select id="filterClass">
+            <option value="">All Classes</option>
+            <option value="Pry 4">Pry 4</option>
+            <option value="Pry 5">Pry 5</option>
+            <option value="Pry 6">Pry 6</option>
+            <option value="JSS1">JSS1</option>
+            <option value="JSS2">JSS2</option>
+            <option value="JSS3">JSS3</option>
+            <option value="SSS1">SSS1</option>
+            <option value="SSS2">SSS2</option>
+            <option value="SSS3">SSS3</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterStatus">Filter Status</label>
+          <select id="filterStatus">
+            <option value="">All</option>
+            <option value="draft">Drafts</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="examList" class="exam-list">
+        <div class="empty">Loading examinations...</div>
+      </div>
+
+      <p id="manageStatus" class="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 Top Priority International Schools
+  <br><br>
+  In God we tap knowledge
+</footer>
+
+<script type="module" src="./exam-management.js"></script>
+</body>
+</html>
