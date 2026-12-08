@@ -52,21 +52,8 @@ if (
   console.log("TOPIS: Exam Management connected to local emulators.");
 }
 
-// VERIFIED BIOLOGY ANSWER KEY (1-60)
-const BIOLOGY_ANSWER_KEY = {
-  1: "B", 2: "C", 3: "B", 4: "A", 5: "C",
-  6: "B", 7: "B", 8: "B", 9: "B", 10: "B",
-  11: "B", 12: "B", 13: "B", 14: "B", 15: "B",
-  16: "B", 17: "B", 18: "C", 19: "B", 20: "B",
-  21: "B", 22: "B", 23: "C", 24: "B", 25: "B",
-  26: "C", 27: "B", 28: "A", 29: "B", 30: "A",
-  31: "B", 32: "B", 33: "B", 34: "A", 35: "A",
-  36: "B", 37: "C", 38: "A", 39: "B", 40: "C",
-  41: "B", 42: "B", 43: "C", 44: "B", 45: "B",
-  46: "B", 47: "B", 48: "B", 49: "B", 50: "B",
-  51: "B", 52: "A", 53: "B", 54: "B", 55: "B",
-  56: "B", 57: "B", 58: "A", 59: "B", 60: "B"
-};
+// Answer keys are read from each imported Word document;
+// no answer keys are hardcoded in this JavaScript.
 
 // PAGE ELEMENTS
 const examTitle = document.getElementById("examTitle");
@@ -78,18 +65,13 @@ const examYear = document.getElementById("examYear");
 const examDuration = document.getElementById("examDuration");
 const examInstructions = document.getElementById("examInstructions");
 
-const questionType = document.getElementById("questionType");
 const questionText = document.getElementById("questionText");
 const optionA = document.getElementById("optionA");
 const optionB = document.getElementById("optionB");
 const optionC = document.getElementById("optionC");
 const optionD = document.getElementById("optionD");
 const correctAnswer = document.getElementById("correctAnswer");
-const theoryAnswer = document.getElementById("theoryAnswer");
 const questionMarks = document.getElementById("questionMarks");
-
-const optionsArea = document.getElementById("optionsArea");
-const theoryArea = document.getElementById("theoryArea");
 
 const questionPreview = document.getElementById("questionPreview");
 const questionCount = document.getElementById("questionCount");
@@ -174,17 +156,10 @@ manageTab?.addEventListener("click", () => {
   loadExams();
 });
 
-// QUESTION TYPE
-questionType?.addEventListener("change", () => {
-  const isObjective = questionType.value === "mcq";
-  optionsArea?.classList.toggle("hidden", !isObjective);
-  theoryArea?.classList.toggle("hidden", isObjective);
-});
-
-// ADD QUESTION
+// ADD OBJECTIVE QUESTION (MCQ)
 addQuestionButton?.addEventListener("click", () => {
-  const text = questionText.value.trim();
-  const marks = Number(questionMarks.value);
+  const text = questionText?.value?.trim() || "";
+  const marks = Number(questionMarks?.value || 1);
 
   if (!text) {
     showCreateStatus("Please enter the question.");
@@ -196,43 +171,31 @@ addQuestionButton?.addEventListener("click", () => {
     return;
   }
 
-  let question;
+  const options = {
+    A: optionA?.value?.trim() || "",
+    B: optionB?.value?.trim() || "",
+    C: optionC?.value?.trim() || "",
+    D: optionD?.value?.trim() || ""
+  };
 
-  if (questionType.value === "mcq") {
-    const options = {
-      A: optionA.value.trim(),
-      B: optionB.value.trim(),
-      C: optionC.value.trim(),
-      D: optionD.value.trim()
-    };
-
-    if (Object.values(options).some(value => !value)) {
-      showCreateStatus("Please fill in all four options.");
-      return;
-    }
-
-    if (!["A", "B", "C", "D"].includes(correctAnswer.value)) {
-      showCreateStatus("Please select the correct answer.");
-      return;
-    }
-
-    question = {
-      type: "mcq",
-      question: text,
-      options,
-      correctAnswer: correctAnswer.value,
-      marks
-    };
-  } else {
-    question = {
-      type: "theory",
-      question: text,
-      suggestedAnswer: theoryAnswer.value.trim(),
-      marks
-    };
+  if (Object.values(options).some(value => !value)) {
+    showCreateStatus("Please fill in all four options.");
+    return;
   }
 
-  questions.push(question);
+  if (!["A", "B", "C", "D"].includes(correctAnswer?.value)) {
+    showCreateStatus("Please select the correct answer.");
+    return;
+  }
+
+  questions.push({
+    type: "mcq",
+    question: text,
+    options,
+    correctAnswer: correctAnswer.value,
+    marks
+  });
+
   renderQuestions();
   clearQuestionFields();
   showCreateStatus("Question added successfully.", "green");
@@ -246,7 +209,6 @@ function clearQuestionFields() {
   optionC.value = "";
   optionD.value = "";
   correctAnswer.value = "";
-  theoryAnswer.value = "";
   questionMarks.value = "1";
 }
 
@@ -268,8 +230,7 @@ function renderQuestions() {
     text.textContent = question.question;
 
     const type = document.createElement("small");
-    type.textContent =
-      `${question.type === "mcq" ? "Objective" : "Theory"} • ${question.marks} mark(s)`;
+    type.textContent = `Objective • ${question.marks} mark(s)`;
 
     card.append(heading, text, type);
 
@@ -284,11 +245,13 @@ function renderQuestions() {
     answer.textContent = question.correctAnswer
       ? `Answer key: ${question.correctAnswer}`
       : "Answer key: not assigned";
+
     card.appendChild(answer);
 
     const removeButton = document.createElement("button");
     removeButton.className = "danger";
     removeButton.textContent = "Remove Question";
+
     removeButton.addEventListener("click", () => {
       questions.splice(index, 1);
       renderQuestions();
@@ -306,171 +269,207 @@ function renderQuestions() {
   }
 }
 
-// WORD (.DOCX) IMPORTER UI
+// WORD (.DOCX) IMPORTER
+// Uses the controls already present in exam-management.html.
 function addWordImporterUI() {
-  if (document.getElementById("topisWordImporter")) return;
+  const fileInput = document.getElementById("wordQuestionFile");
+  const importButton = document.getElementById("importWordButton");
+  const status = document.getElementById("wordImportMessage");
 
-  const importer = document.createElement("section");
-  importer.id = "topisWordImporter";
-  importer.style.cssText =
-    "margin:18px 0;padding:16px;border:1px solid #d0d5dd;border-radius:12px;background:#f8fafc;";
+  if (!fileInput || !importButton || !status) {
+    console.error(
+      "TOPIS Word importer controls are missing from exam-management.html."
+    );
+    return;
+  }
 
-  const heading = document.createElement("h3");
-  heading.textContent = "Import Questions from Word";
+  // Update existing help text.
+  const help = fileInput.closest(".import-area")?.querySelector("p");
 
-  const help = document.createElement("p");
-  help.textContent =
-    "Choose a .docx file containing 60 numbered multiple-choice questions. The importer supports Word automatic numbering and inline options such as (A)., (B)., (C). and (D). Biology imports can use the saved answer key.";
-
-  const fileInput = document.createElement("input");
-  fileInput.type = "file";
-  fileInput.accept = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-  fileInput.id = "topisWordFile";
-
-  const importButton = document.createElement("button");
-  importButton.type = "button";
-  importButton.textContent = "Import Word Questions";
-  importButton.style.cssText = "margin:10px 8px 0 0;padding:10px 16px;cursor:pointer;";
-
-  const status = document.createElement("p");
-  status.id = "topisWordImportStatus";
-  status.setAttribute("role", "status");
-  status.style.cssText = "margin-top:10px;font-weight:600;";
-
-  importer.append(heading, help, fileInput, importButton, status);
-
-  if (questionPreview?.parentElement) {
-    questionPreview.parentElement.insertBefore(importer, questionPreview);
-  } else if (addQuestionButton?.parentElement) {
-    addQuestionButton.parentElement.appendChild(importer);
-  } else {
-    createSection?.appendChild(importer);
+  if (help) {
+    help.textContent =
+      "Select a .docx file containing exactly 60 numbered multiple-choice questions (A–D), followed by an ANSWER KEY heading and answers numbered 1–60 (for example: 1. B, 2. A). The questions and answers must be in the same document.";
   }
 
   importButton.addEventListener("click", async () => {
     const file = fileInput.files?.[0];
 
     if (!file) {
-      setWordImportStatus(status, "Please choose a Word .docx file first.", "error");
+      setWordImportStatus(
+        status,
+        "Please choose a Word .docx file first.",
+        "error"
+      );
       return;
     }
 
     if (!file.name.toLowerCase().endsWith(".docx")) {
       setWordImportStatus(
         status,
-        "This importer needs a .docx file. Open the document in Word and use Save As → Word Document (.docx).",
+        "Please save the document as Word Document (.docx).",
         "error"
       );
       return;
     }
 
     importButton.disabled = true;
+
+    const originalLabel = importButton.textContent;
     importButton.textContent = "Importing...";
-    setWordImportStatus(status, "Reading your Word document...", "info");
+
+    setWordImportStatus(
+      status,
+      "Reading the questions and answer key from your Word document...",
+      "info"
+    );
 
     try {
       const mammoth = await getMammoth();
-      const arrayBuffer = await file.arrayBuffer();
 
-      // convertToHtml preserves Word's automatic numbered-list structure.
-      const result = await mammoth.convertToHtml({ arrayBuffer });
-      const parsed = parseWordQuestions(result.value || "");
+      const result = await mammoth.convertToHtml({
+        arrayBuffer: await file.arrayBuffer()
+      });
+
+      const documentHtml = result.value || "";
+      const parsed = parseWordQuestions(documentHtml);
+      const answerKey = parseWordAnswerKey(documentHtml);
 
       if (parsed.length !== 60) {
         throw new Error(
-          `I recognised ${parsed.length} complete multiple-choice questions, not 60. The importer now reads Word's automatic numbering and inline (A).–(D). options. Please check that all 60 questions are present.`
+          `I recognised ${parsed.length} complete multiple-choice questions, not 60. Each question must have a question number and A–D options.`
         );
       }
 
-      const subjectName = (examSubject?.value || "").trim().toLowerCase();
-      if (subjectName !== "biology") {
+      const missing = [];
+
+      for (let number = 1; number <= 60; number++) {
+        if (!answerKey[number]) {
+          missing.push(number);
+        }
+      }
+
+      if (missing.length) {
         throw new Error(
-          "The saved automatic answer key is for Biology only. Select Biology in the Subject field before importing this paper."
+          `The answer key is missing answer(s) for question(s): ${missing.join(", ")}. No questions were imported.`
         );
       }
 
-      const incomplete = parsed.find((item, index) => {
-        const key = BIOLOGY_ANSWER_KEY[index + 1];
-        return !key || !["A", "B", "C", "D"].includes(key) ||
-          !item.question || !item.options.A || !item.options.B ||
-          !item.options.C || !item.options.D;
-      });
-
-      if (incomplete) {
-        throw new Error(
-          `Question ${incomplete.number} is incomplete. No questions were imported.`
-        );
-      }
+      const subject = (examSubject?.value || "selected subject").trim();
 
       const confirmed = window.confirm(
-        `I recognised all ${parsed.length} Biology questions and matched the saved answer key. Replace the questions currently in the form?`
+        `Confirm ${subject} examination import\n\nI found all 60 questions and all 60 answers in this Word document. Replace the questions currently in the form?`
       );
+
       if (!confirmed) {
-        setWordImportStatus(status, "Import cancelled. Your existing questions were kept.", "info");
+        setWordImportStatus(
+          status,
+          "Import cancelled. Your existing questions were kept.",
+          "info"
+        );
         return;
       }
 
-      questions = parsed.map((item, index) => ({
+      questions = parsed.map(item => ({
         type: "mcq",
         question: item.question,
         options: item.options,
-        correctAnswer: BIOLOGY_ANSWER_KEY[index + 1],
+        correctAnswer: answerKey[item.number],
         marks: 1
       }));
 
       if (examTitle && !examTitle.value.trim()) {
-        examTitle.value = "SS3 Biology First Term Examination";
+        examTitle.value =
+          `SSS3 ${subject} First Term Examination`;
       }
-      if (examClass && !examClass.value) examClass.value = "SSS 3";
-      if (examTerm && !examTerm.value) examTerm.value = "First Term";
+
+      if (examClass && !examClass.value) {
+        examClass.value = "SSS3";
+      }
+
+      if (examTerm && !examTerm.value) {
+        examTerm.value = "First Term";
+      }
+
       if (examInstructions && !examInstructions.value.trim()) {
         examInstructions.value = "Answer all questions.";
       }
 
       renderQuestions();
+
       setWordImportStatus(
         status,
-        "Successfully imported all 60 Biology questions and matched the saved answer key. Review the questions before saving.",
+        `Successfully imported all 60 ${subject} questions and their answer key from the Word document. Review before saving.`,
         "success"
       );
-      showCreateStatus("60 Biology questions imported successfully.", "green");
-      console.log("TOPIS Word import successful:", questions);
+
+      showCreateStatus(
+        `60 ${subject} questions imported successfully.`,
+        "green"
+      );
 
     } catch (error) {
       console.error("Word import error:", error);
-      setWordImportStatus(status, "Import failed: " + (error.message || "Unable to read this Word document."), "error");
+
+      setWordImportStatus(
+        status,
+        "Import failed: " +
+          (error.message || "Unable to read this Word document."),
+        "error"
+      );
+
     } finally {
       importButton.disabled = false;
-      importButton.textContent = "Import Word Questions";
+      importButton.textContent = originalLabel;
     }
   });
 }
 
+// WORD IMPORT STATUS
 function setWordImportStatus(element, message, type = "error") {
   if (!element) return;
+
   element.textContent = message;
-  element.style.color = type === "success"
-    ? "green"
-    : type === "info"
-      ? "#475467"
-      : "#b42318";
+
+  element.style.color =
+    type === "success"
+      ? "green"
+      : type === "info"
+        ? "#475467"
+        : "#b42318";
 }
 
-// LOAD MAMMOTH ONCE. This avoids the failing dynamic ESM import.
+// LOAD MAMMOTH ONCE
 async function getMammoth() {
   if (window.mammoth) return window.mammoth;
-  if (window.__topisMammothLoading) return window.__topisMammothLoading;
+
+  if (window.__topisMammothLoading) {
+    return window.__topisMammothLoading;
+  }
 
   window.__topisMammothLoading = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js";
+
+    script.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js";
+
     script.onload = () => {
-      if (window.mammoth) resolve(window.mammoth);
-      else reject(new Error("The Word reader loaded but could not initialise."));
+      if (window.mammoth) {
+        resolve(window.mammoth);
+      } else {
+        reject(
+          new Error(
+            "The Word reader loaded but could not initialise."
+          )
+        );
+      }
     };
+
     script.onerror = () => reject(
-      new Error("Could not load the Word reader. Check your internet connection or CDN access.")
+      new Error(
+        "Could not load the Word reader. Check your internet connection or CDN access."
+      )
     );
+
     document.head.appendChild(script);
   });
 
@@ -481,23 +480,26 @@ async function getMammoth() {
   }
 }
 
-// PARSE THE ACTUAL DOCX STRUCTURE.
-// Word automatic numbering is retained as <ol><li> by Mammoth.
-// The paper's options are inline and use labels such as (A). and (B).
+// PARSE WORD QUESTIONS
 function parseWordQuestions(html) {
   const parser = new DOMParser();
-  const parsedDocument = parser.parseFromString(String(html), "text/html");
+
+  const parsedDocument = parser.parseFromString(
+    String(html),
+    "text/html"
+  );
 
   let entries = Array.from(
     parsedDocument.querySelectorAll("ol > li, ol li")
-  ).filter((item, index, all) => {
-    // Avoid counting nested list items twice.
+  ).filter((item) => {
     return !item.parentElement?.closest("li");
   });
 
-  // Some Word documents are converted into paragraphs rather than lists.
+  // Fallback when Word questions are converted into paragraphs.
   if (entries.length === 0) {
-    entries = Array.from(parsedDocument.querySelectorAll("p"));
+    entries = Array.from(
+      parsedDocument.querySelectorAll("p")
+    );
   }
 
   const parsed = [];
@@ -511,8 +513,10 @@ function parseWordQuestions(html) {
 
     if (!text) continue;
 
-    // Accept (A)., (A), A., and A) while avoiding ordinary words.
-    const optionPattern = /(?:\(\s*([A-D])\s*\.?\s*\)\s*\.?|(?:^|\s)([A-D])[.)]\s*)/gi;
+    // Accept (A)., (A), A., and A).
+    const optionPattern =
+      /(?:\(\s*([A-D])\s*\.?\s*\)\s*\.?|(?:^|\s)([A-D])[.)]\s*)/gi;
+
     const matches = [];
     let match;
 
@@ -526,8 +530,9 @@ function parseWordQuestions(html) {
 
     if (matches.length < 4) continue;
 
-    // Keep the first complete A-B-C-D sequence in this question item.
+    // Find the first complete A-B-C-D sequence.
     let sequenceStart = -1;
+
     for (let i = 0; i <= matches.length - 4; i++) {
       if (
         matches[i].letter === "A" &&
@@ -539,16 +544,28 @@ function parseWordQuestions(html) {
         break;
       }
     }
+
     if (sequenceStart < 0) continue;
 
-    const optionMatches = matches.slice(sequenceStart, sequenceStart + 4);
-    const question = text.slice(0, optionMatches[0].markerStart).trim();
+    const optionMatches = matches.slice(
+      sequenceStart,
+      sequenceStart + 4
+    );
+
+    const question = text
+      .slice(0, optionMatches[0].markerStart)
+      .trim();
+
     const options = {};
 
     for (let i = 0; i < 4; i++) {
       const current = optionMatches[i];
       const next = optionMatches[i + 1];
-      const optionEnd = next ? next.markerStart : text.length;
+
+      const optionEnd = next
+        ? next.markerStart
+        : text.length;
+
       options[current.letter] = text
         .slice(current.valueStart, optionEnd)
         .replace(/^[\s.:)\-]+/, "")
@@ -556,7 +573,11 @@ function parseWordQuestions(html) {
     }
 
     if (
-      question && options.A && options.B && options.C && options.D
+      question &&
+      options.A &&
+      options.B &&
+      options.C &&
+      options.D
     ) {
       parsed.push({
         number: parsed.length + 1,
@@ -566,20 +587,25 @@ function parseWordQuestions(html) {
     }
   }
 
-  // Fallback for documents where Mammoth returns one large paragraph
-  // instead of separate list items: split at explicit question numbers.
+  // Fallback for documents returned as one large paragraph.
   if (parsed.length === 0) {
-    const bodyText = (parsedDocument.body.textContent || "")
+    const bodyText = (
+      parsedDocument.body.textContent || ""
+    )
       .replace(/\u00a0/g, " ")
       .replace(/[\r\n\t]+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
 
     const questionStarts = [];
+
     const startPattern = /(?:^|\s)(\d{1,2})[.)]\s+/g;
+
     let startMatch;
+
     while ((startMatch = startPattern.exec(bodyText)) !== null) {
       const number = Number(startMatch[1]);
+
       if (number >= 1 && number <= 60) {
         questionStarts.push({
           number,
@@ -591,31 +617,138 @@ function parseWordQuestions(html) {
     for (let i = 0; i < questionStarts.length; i++) {
       const current = questionStarts[i];
       const next = questionStarts[i + 1];
-      const block = bodyText.slice(current.start, next ? next.start - next.number.toString().length - 2 : undefined);
-      const optionPattern = /\(\s*([A-D])\s*\.?\s*\)\s*\.?/gi;
+
+      const block = bodyText.slice(
+        current.start,
+        next
+          ? next.start - next.number.toString().length - 2
+          : undefined
+      );
+
+      const optionPattern =
+        /\(\s*([A-D])\s*\.?\s*\)\s*\.?/gi;
+
       const optionMatches = [...block.matchAll(optionPattern)];
+
       if (optionMatches.length < 4) continue;
 
       const firstFour = optionMatches.slice(0, 4);
-      if (firstFour.map(x => x[1].toUpperCase()).join("") !== "ABCD") continue;
-      const question = block.slice(0, firstFour[0].index).trim();
+
+      if (
+        firstFour
+          .map(x => x[1].toUpperCase())
+          .join("") !== "ABCD"
+      ) {
+        continue;
+      }
+
+      const question = block
+        .slice(0, firstFour[0].index)
+        .trim();
+
       const options = {};
+
       firstFour.forEach((item, index) => {
         const start = item.index + item[0].length;
+
         const end = firstFour[index + 1]?.index ?? block.length;
-        options[item[1].toUpperCase()] = block.slice(start, end).trim();
+
+        options[item[1].toUpperCase()] = block
+          .slice(start, end)
+          .trim();
       });
-      if (question && options.A && options.B && options.C && options.D) {
-        parsed.push({ number: current.number, question, options });
+
+      if (
+        question &&
+        options.A &&
+        options.B &&
+        options.C &&
+        options.D
+      ) {
+        parsed.push({
+          number: current.number,
+          question,
+          options
+        });
       }
     }
   }
 
-  // The list item order is the examination order. Require exactly 60.
+  // Examination order is the question order.
   return parsed.slice(0, 60).map((item, index) => ({
     ...item,
     number: index + 1
   }));
+}
+
+// READ ANSWER KEY FROM THE SAME WORD DOCUMENT
+function parseWordAnswerKey(html) {
+  const parser = new DOMParser();
+
+  const parsedDocument = parser.parseFromString(
+    String(html),
+    "text/html"
+  );
+
+  const body = parsedDocument.body;
+
+  const blocks = Array.from(
+    body.querySelectorAll("h1,h2,h3,h4,h5,h6,p,li")
+  );
+
+  const bodyText = (
+    body.innerText ||
+    (
+      blocks.length
+        ? blocks.map(node => node.textContent || "").join("\n")
+        : body.textContent
+    ) ||
+    ""
+  )
+    .replace(/\u00a0/g, " ")
+    .replace(/\r/g, "\n");
+
+  const headingMatch = bodyText.match(
+    /\bANSWER\s*KEY\b\s*:?\s*/i
+  );
+
+  if (!headingMatch) {
+    throw new Error(
+      'The Word document has no "ANSWER KEY" heading. Add it after the 60 questions, followed by answers numbered 1–60.'
+    );
+  }
+
+  const answerSection = bodyText.slice(
+    headingMatch.index + headingMatch[0].length
+  );
+
+  const answerKey = {};
+
+  const entryPattern =
+    /(?:^|[\s,;|])(\d{1,2})\s*(?:[.)\-:]|\s)\s*\(?([A-D])\)?(?=$|[\s,;|])/gi;
+
+  let match;
+
+  while ((match = entryPattern.exec(answerSection)) !== null) {
+    const number = Number(match[1]);
+
+    if (number < 1 || number > 60) continue;
+
+    if (
+      Object.prototype.hasOwnProperty.call(
+        answerKey,
+        number
+      )
+    ) {
+      throw new Error(
+        `The answer key contains question ${number} more than once. Keep one answer per question.`
+      );
+    }
+
+    answerKey[number] = match[2].toUpperCase();
+  }
+
+  return answerKey;
 }
 
 // GET EXAMINATION DETAILS
@@ -645,20 +778,34 @@ async function saveExam(status) {
   const code = subjectCode.value.trim();
 
   if (
-    !data.title || !data.class || !data.subject || !data.term ||
-    !data.academicYear || !data.duration || !code
+    !data.title ||
+    !data.class ||
+    !data.subject ||
+    !data.term ||
+    !data.academicYear ||
+    !data.duration ||
+    !code
   ) {
-    showCreateStatus("Complete all details, including the subject code.");
+    showCreateStatus(
+      "Complete all details, including the subject code."
+    );
     return;
   }
 
-  if (!Number.isFinite(data.duration) || data.duration < 1) {
-    showCreateStatus("Examination duration must be at least 1 minute.");
+  if (
+    !Number.isFinite(data.duration) ||
+    data.duration < 1
+  ) {
+    showCreateStatus(
+      "Examination duration must be at least 1 minute."
+    );
     return;
   }
 
   if (questions.length !== 60) {
-    showCreateStatus("Please add exactly 60 questions before saving.");
+    showCreateStatus(
+      "Please add exactly 60 questions before saving."
+    );
     return;
   }
 
@@ -667,7 +814,8 @@ async function saveExam(status) {
     !q.question ||
     !q.options ||
     !["A", "B", "C", "D"].every(key =>
-      typeof q.options[key] === "string" && q.options[key].trim()
+      typeof q.options[key] === "string" &&
+      q.options[key].trim()
     ) ||
     !["A", "B", "C", "D"].includes(q.correctAnswer)
   );
@@ -679,12 +827,24 @@ async function saveExam(status) {
     return;
   }
 
-  if (saveDraftButton) saveDraftButton.disabled = true;
-  if (publishExamButton) publishExamButton.disabled = true;
-  showCreateStatus("Saving examination...", "#68718c");
+  if (saveDraftButton) {
+    saveDraftButton.disabled = true;
+  }
+
+  if (publishExamButton) {
+    publishExamButton.disabled = true;
+  }
+
+  showCreateStatus(
+    "Saving examination...",
+    "#68718c"
+  );
 
   try {
-    const saveSecurely = httpsCallable(functions, "saveExamination");
+    const saveSecurely = httpsCallable(
+      functions,
+      "saveExamination"
+    );
 
     await saveSecurely({
       ...data,
@@ -701,22 +861,44 @@ async function saveExam(status) {
 
     clearExamForm();
     subjectCode.value = "";
+
     await loadExams();
+
   } catch (error) {
     console.error("Save examination error:", error);
-    showCreateStatus("Could not save examination: " + error.message);
+
+    showCreateStatus(
+      "Could not save examination: " + error.message
+    );
+
   } finally {
-    if (saveDraftButton) saveDraftButton.disabled = false;
-    if (publishExamButton) publishExamButton.disabled = false;
+    if (saveDraftButton) {
+      saveDraftButton.disabled = false;
+    }
+
+    if (publishExamButton) {
+      publishExamButton.disabled = false;
+    }
   }
 }
 
-saveDraftButton?.addEventListener("click", () => saveExam("draft"));
-publishExamButton?.addEventListener("click", () => saveExam("published"));
+saveDraftButton?.addEventListener(
+  "click",
+  () => saveExam("draft")
+);
+
+publishExamButton?.addEventListener(
+  "click",
+  () => saveExam("published")
+);
 
 // CLEAR FORM
 clearExamButton?.addEventListener("click", () => {
-  if (confirm("Clear all examination details and questions?")) {
+  if (
+    confirm(
+      "Clear all examination details and questions?"
+    )
+  ) {
     clearExamForm();
   }
 });
@@ -730,7 +912,9 @@ function clearExamForm() {
   examYear.value = "";
   examDuration.value = "";
   examInstructions.value = "";
+
   questions = [];
+
   renderQuestions();
 }
 
@@ -739,10 +923,16 @@ async function loadExams() {
   if (!currentUser || !examList) return;
 
   examList.textContent = "Loading examinations...";
-  if (manageStatus) manageStatus.textContent = "";
+
+  if (manageStatus) {
+    manageStatus.textContent = "";
+  }
 
   try {
-    const snapshot = await getDocs(collection(db, "examinations"));
+    const snapshot = await getDocs(
+      collection(db, "examinations")
+    );
+
     allExams = [];
 
     snapshot.forEach((examDoc) => {
@@ -755,14 +945,21 @@ async function loadExams() {
     allExams.sort((a, b) => {
       const timeA = a.createdAt?.toMillis?.() || 0;
       const timeB = b.createdAt?.toMillis?.() || 0;
+
       return timeB - timeA;
     });
 
     renderExams();
+
   } catch (error) {
     console.error("Load examinations error:", error);
-    examList.textContent = "Unable to load examinations.";
-    if (manageStatus) manageStatus.textContent = error.message;
+
+    examList.textContent =
+      "Unable to load examinations.";
+
+    if (manageStatus) {
+      manageStatus.textContent = error.message;
+    }
   }
 }
 
@@ -782,8 +979,10 @@ function renderExams() {
 
   if (filtered.length === 0) {
     const empty = document.createElement("div");
+
     empty.className = "empty";
     empty.textContent = "No examinations found.";
+
     examList.appendChild(empty);
     return;
   }
@@ -794,68 +993,116 @@ function renderExams() {
 
     const badge = document.createElement("span");
     badge.className = "badge";
-    if (exam.status === "published") badge.classList.add("published");
-    badge.textContent = exam.status === "published" ? "PUBLISHED" : "DRAFT";
+
+    if (exam.status === "published") {
+      badge.classList.add("published");
+    }
+
+    badge.textContent =
+      exam.status === "published"
+        ? "PUBLISHED"
+        : "DRAFT";
 
     const title = document.createElement("h3");
-    title.textContent = exam.title || "Untitled examination";
+    title.textContent =
+      exam.title || "Untitled examination";
 
     const details = document.createElement("p");
     details.textContent =
       `${exam.class || ""} • ${exam.subject || ""} • ${exam.term || ""}`;
 
     const year = document.createElement("p");
-    year.textContent = "Academic year: " + (exam.academicYear || "N/A");
+    year.textContent =
+      "Academic year: " + (exam.academicYear || "N/A");
 
     const duration = document.createElement("p");
-    duration.textContent = "Duration: " + (exam.duration || 0) + " minutes";
+    duration.textContent =
+      "Duration: " + (exam.duration || 0) + " minutes";
 
     const count = document.createElement("p");
     count.textContent =
-      "Questions: " + (exam.questionCount || exam.questions?.length || 0);
+      "Questions: " +
+      (exam.questionCount || exam.questions?.length || 0);
 
     const statusButton = document.createElement("button");
     statusButton.className = "secondary";
+
     statusButton.textContent =
-      exam.status === "published" ? "Unpublish" : "Publish";
-    statusButton.addEventListener("click", () => changeExamStatus(exam));
+      exam.status === "published"
+        ? "Unpublish"
+        : "Publish";
+
+    statusButton.addEventListener(
+      "click",
+      () => changeExamStatus(exam)
+    );
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "danger";
     deleteButton.textContent = "Delete";
-    deleteButton.addEventListener("click", () => deleteExam(exam));
+
+    deleteButton.addEventListener(
+      "click",
+      () => deleteExam(exam)
+    );
 
     card.append(
-      badge, title, details, year, duration, count,
-      statusButton, deleteButton
+      badge,
+      title,
+      details,
+      year,
+      duration,
+      count,
+      statusButton,
+      deleteButton
     );
+
     examList.appendChild(card);
   });
 }
 
 // FILTERS
-filterClass?.addEventListener("change", renderExams);
-filterStatus?.addEventListener("change", renderExams);
+filterClass?.addEventListener(
+  "change",
+  renderExams
+);
+
+filterStatus?.addEventListener(
+  "change",
+  renderExams
+);
 
 // PUBLISH OR UNPUBLISH
 async function changeExamStatus(exam) {
-  const newStatus = exam.status === "published" ? "draft" : "published";
+  const newStatus =
+    exam.status === "published"
+      ? "draft"
+      : "published";
 
   try {
-    await updateDoc(doc(db, "examinations", exam.id), {
-      status: newStatus,
-      updatedAt: serverTimestamp()
-    });
+    await updateDoc(
+      doc(db, "examinations", exam.id),
+      {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      }
+    );
 
     await loadExams();
+
     if (manageStatus) {
-      manageStatus.textContent = "Examination status updated.";
+      manageStatus.textContent =
+        "Examination status updated.";
+
       manageStatus.style.color = "green";
     }
+
   } catch (error) {
     console.error(error);
+
     if (manageStatus) {
-      manageStatus.textContent = "Unable to update: " + error.message;
+      manageStatus.textContent =
+        "Unable to update: " + error.message;
     }
   }
 }
@@ -871,22 +1118,33 @@ async function deleteExam(exam) {
   if (!confirmed) return;
 
   try {
-    await deleteDoc(doc(db, "examinations", exam.id));
+    await deleteDoc(
+      doc(db, "examinations", exam.id)
+    );
+
     await loadExams();
 
     if (manageStatus) {
-      manageStatus.textContent = "Examination deleted successfully.";
+      manageStatus.textContent =
+        "Examination deleted successfully.";
+
       manageStatus.style.color = "green";
     }
+
   } catch (error) {
     console.error(error);
+
     if (manageStatus) {
-      manageStatus.textContent = "Unable to delete: " + error.message;
+      manageStatus.textContent =
+        "Unable to delete: " + error.message;
     }
   }
 }
 
 // INITIAL DISPLAY
-renderQuestions()
+renderQuestions();
 addWordImporterUI();
-console.log("TOPIS Examination Management initialized.");
+
+console.log(
+  "TOPIS Examination Management initialized."
+);

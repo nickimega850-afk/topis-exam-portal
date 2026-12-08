@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -355,18 +354,24 @@
   </div>
 
   <div class="header-buttons">
-    <button class="back-button" type="button"
+    <button
+      class="back-button"
+      type="button"
       onclick="location.href='admin-dashboard.html'">
       ← Dashboard
     </button>
 
-    <button class="logout-button" id="logoutButton" type="button">
+    <button
+      class="logout-button"
+      id="logoutButton"
+      type="button">
       Logout
     </button>
   </div>
 </header>
 
 <main>
+
   <div class="heading">
     <h1>Examination Management</h1>
     <p>Create examinations, add questions and publish them for students.</p>
@@ -389,10 +394,14 @@
       <h2>Examination Details</h2>
 
       <div class="grid">
+
         <div>
           <label for="examTitle">Examination Title</label>
-          <input id="examTitle" type="text"
-            placeholder="e.g. First Term Examination" required>
+          <input
+            id="examTitle"
+            type="text"
+            placeholder="e.g. First Term Examination"
+            required>
         </div>
 
         <div>
@@ -413,8 +422,11 @@
 
         <div>
           <label for="examSubject">Subject</label>
-          <input id="examSubject" type="text"
-            placeholder="e.g. Mathematics" required>
+          <input
+            id="examSubject"
+            type="text"
+            placeholder="e.g. Mathematics"
+            required>
         </div>
 
         <div>
@@ -431,23 +443,37 @@
 
         <div>
           <label for="examYear">Academic Year</label>
-          <input id="examYear" type="text"
-            placeholder="2026/2027" required>
+          <input
+            id="examYear"
+            type="text"
+            placeholder="2026/2027"
+            required>
         </div>
 
         <div>
           <label for="examDuration">Duration (minutes)</label>
-          <input id="examDuration" type="number"
-            min="1" placeholder="60" required>
+          <input
+            id="examDuration"
+            type="number"
+            min="1"
+            placeholder="60"
+            required>
         </div>
-      <div>
-  <label for="subjectCode">Subject Code</label>
-  <input id="subjectCode" type="text"
-    placeholder="e.g. BIOLOGY" required>
-</div>
+
+        <div>
+          <label for="subjectCode">Subject Code</label>
+          <input
+            id="subjectCode"
+            type="text"
+            placeholder="e.g. BIOLOGY"
+            required>
+        </div>
+
+      </div>
 
       <label for="examInstructions">Instructions</label>
-      <textarea id="examInstructions"
+      <textarea
+        id="examInstructions"
         placeholder="Instructions to students..."></textarea>
     </div>
 
@@ -459,29 +485,45 @@
         <h3>Multiple Choice Question</h3>
 
         <label for="questionText">Question</label>
-        <textarea id="questionText"
-          placeholder="Type your question here..." required></textarea>
+        <textarea
+          id="questionText"
+          placeholder="Type your question here..."
+          required></textarea>
 
         <div class="option-grid">
+
           <div>
             <label for="optionA">Option A</label>
-            <input id="optionA" type="text" placeholder="Option A">
+            <input
+              id="optionA"
+              type="text"
+              placeholder="Option A">
           </div>
 
           <div>
             <label for="optionB">Option B</label>
-            <input id="optionB" type="text" placeholder="Option B">
+            <input
+              id="optionB"
+              type="text"
+              placeholder="Option B">
           </div>
 
           <div>
             <label for="optionC">Option C</label>
-            <input id="optionC" type="text" placeholder="Option C">
+            <input
+              id="optionC"
+              type="text"
+              placeholder="Option C">
           </div>
 
           <div>
             <label for="optionD">Option D</label>
-            <input id="optionD" type="text" placeholder="Option D">
+            <input
+              id="optionD"
+              type="text"
+              placeholder="Option D">
           </div>
+
         </div>
 
         <label for="correctAnswer">Correct Answer</label>
@@ -494,62 +536,111 @@
         </select>
 
         <label for="questionMarks">Marks</label>
-        <input id="questionMarks" type="number" min="1" value="1">
+        <input
+          id="questionMarks"
+          type="number"
+          min="1"
+          value="1">
 
-        <button class="primary" type="button" id="addQuestionButton">
+        <button
+          class="primary"
+          type="button"
+          id="addQuestionButton">
           + Add Question
         </button>
       </div>
 
+      <!-- WORD DOCUMENT IMPORTER -->
       <div class="import-area" id="wordImportArea">
+
         <h3>Import Questions from Word</h3>
+
         <p>
-          Select a .docx file containing numbered questions and options A, B,
-          C and D. Imported questions will need their correct answers selected
-          before the examination can be saved.
+          Select a .docx file containing exactly 60 numbered multiple-choice
+          questions with options A–D, followed by an ANSWER KEY heading
+          and answers numbered 1–60. The importer reads both questions
+          and answers from the same document automatically.
         </p>
 
-        <label for="wordQuestionFile">Word document (.docx)</label>
-        <input id="wordQuestionFile" type="file" accept=".docx">
+        <label for="wordQuestionFile">
+          Word document (.docx)
+        </label>
 
-        <button class="secondary" id="importWordButton" type="button">
+        <input
+          id="wordQuestionFile"
+          type="file"
+          accept=".docx">
+
+        <button
+          class="secondary"
+          id="importWordButton"
+          type="button">
           Import Word Questions
         </button>
 
-        <p id="wordImportMessage" class="status" aria-live="polite"></p>
+        <p
+          id="wordImportMessage"
+          class="status"
+          aria-live="polite"></p>
+
       </div>
 
+      <!-- QUESTION PREVIEW -->
       <div class="question-preview">
-        <h3>Questions Added: <span id="questionCount">0</span> / 60</h3>
+
+        <h3>
+          Questions Added:
+          <span id="questionCount">0</span> / 60
+        </h3>
+
         <div id="questionPreview">
           <div class="empty">No questions added yet.</div>
         </div>
+
       </div>
 
+      <!-- EXAMINATION ACTIONS -->
       <div class="actions">
-        <button class="secondary" id="clearExamButton" type="button">
+
+        <button
+          class="secondary"
+          id="clearExamButton"
+          type="button">
           Clear Form
         </button>
 
-        <button class="primary" id="saveDraftButton" type="button">
+        <button
+          class="primary"
+          id="saveDraftButton"
+          type="button">
           Save as Draft
         </button>
 
-        <button class="primary" id="publishExamButton" type="button">
+        <button
+          class="primary"
+          id="publishExamButton"
+          type="button">
           Publish Examination
         </button>
+
       </div>
 
-      <p id="createStatus" class="status" aria-live="polite"></p>
+      <p
+        id="createStatus"
+        class="status"
+        aria-live="polite"></p>
+
     </div>
   </section>
 
   <!-- MANAGE EXAMINATIONS -->
   <section id="manageSection" class="hidden">
+
     <div class="panel">
       <h2>All Examinations</h2>
 
       <div class="grid">
+
         <div>
           <label for="filterClass">Filter Class</label>
           <select id="filterClass">
@@ -574,15 +665,21 @@
             <option value="published">Published</option>
           </select>
         </div>
+
       </div>
 
       <div id="examList" class="exam-list">
         <div class="empty">Loading examinations...</div>
       </div>
 
-      <p id="manageStatus" class="status" aria-live="polite"></p>
+      <p
+        id="manageStatus"
+        class="status"
+        aria-live="polite"></p>
+
     </div>
   </section>
+
 </main>
 
 <footer>
@@ -592,5 +689,6 @@
 </footer>
 
 <script type="module" src="./exam-management.js"></script>
+
 </body>
 </html>
