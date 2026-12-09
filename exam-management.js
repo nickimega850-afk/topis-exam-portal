@@ -326,13 +326,21 @@ function addWordImporterUI() {
     try {
       const mammoth = await getMammoth();
 
-      const result = await mammoth.convertToHtml({
-        arrayBuffer: await file.arrayBuffer()
-      });
+      const arrayBuffer = await file.arrayBuffer();
 
-      const documentHtml = result.value || "";
-      const parsed = parseWordQuestions(documentHtml);
-      const answerKey = parseWordAnswerKey(documentHtml);
+const result = await mammoth.convertToHtml({
+  arrayBuffer
+});
+
+const rawResult = await mammoth.extractRawText({
+  arrayBuffer
+});
+
+const documentHtml = result.value || "";
+const rawDocumentText = rawResult.value || "";
+
+const parsed = parseWordQuestions(documentHtml);
+const answerKey = parseWordAnswerKey(rawDocumentText);
 
       if (parsed.length !== 60) {
         throw new Error(
@@ -682,70 +690,82 @@ function parseWordQuestions(html) {
 }
 
 // READ ANSWER KEY FROM THE SAME WORD DOCUMENT
-function parseWordAnswerKey(html) {
-  const parser = new DOMParser();
+// Supports typed answers (1. A, 2. B), Word auto-numbered lists,
+// and answer letters placed on separate lines after ANSWER KEY.
+// READ ANSWER KEY DIRECTLY FROM WORD DOCUMENT TEXT
 
-  const parsedDocument = parser.parseFromString(
-    String(html),
-    "text/html"
-  );
+function parseWordAnswerKey(rawText) {
+  // Convert HTML or Word content into plain text.
+  let text = String(rawText || "");
 
-  const body = parsedDocument.body;
+  if (text.includes("<") && text.includes(">")) {
+    const parser = new DOMParser();
+    const parsed = parser.parseFromString(text, "text/html");
+    text = parsed.body.textContent || "";
+  }
 
-  const blocks = Array.from(
-    body.querySelectorAll("h1,h2,h3,h4,h5,h6,p,li")
-  );
+  // Normalise Word formatting and spaces.
+  text = text
+    .replace(/\u00A0/g, " ")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .trim();
 
-  const bodyText = (
-    body.innerText ||
-    (
-      blocks.length
-        ? blocks.map(node => node.textContent || "").join("\n")
-        : body.textContent
-    ) ||
-    ""
-  )
-    .replace(/\u00a0/g, " ")
-    .replace(/\r/g, "\n");
-
-  const headingMatch = bodyText.match(
-    /\bANSWER\s*KEY\b\s*:?\s*/i
-  );
+  // Find ANSWER KEY heading.
+  const heading = /\bANSWER\s*KEY\b\s*:?\s*/i;
+  const headingMatch = heading.exec(text);
 
   if (!headingMatch) {
     throw new Error(
-      'The Word document has no "ANSWER KEY" heading. Add it after the 60 questions, followed by answers numbered 1–60.'
+      'The Word document has no "ANSWER KEY" heading. Add it after the 60 questions.'
     );
   }
 
-  const answerSection = bodyText.slice(
+  // Read only the section after ANSWER KEY.
+  const keyText = text.slice(
     headingMatch.index + headingMatch[0].length
   );
 
   const answerKey = {};
 
-  const entryPattern =
-    /(?:^|[\s,;|])(\d{1,2})\s*(?:[.)\-:]|\s)\s*\(?([A-D])\)?(?=$|[\s,;|])/gi;
+  const answerPattern =
+    /^\s*(\d{1,2})\s*[.)\-:]?\s*\(?([A-D])\)?\s*$/gm;
 
   let match;
 
-  while ((match = entryPattern.exec(answerSection)) !== null) {
+  while ((match = answerPattern.exec(keyText)) !== null) {
     const number = Number(match[1]);
+    const letter = match[2].toUpperCase();
 
     if (number < 1 || number > 60) continue;
 
     if (
-      Object.prototype.hasOwnProperty.call(
-        answerKey,
-        number
-      )
+      answerKey[number] &&
+      answerKey[number] !== letter
     ) {
       throw new Error(
-        `The answer key contains question ${number} more than once. Keep one answer per question.`
+        `Conflicting answers found for question ${number}.`
       );
     }
 
-    answerKey[number] = match[2].toUpperCase();
+    answerKey[number] = letter;
+  }
+
+  // Check that all 60 answers exist.
+  const missing = [];
+
+  for (let i = 1; i <= 60; i++) {
+    if (!answerKey[i]) {
+      missing.push(i);
+    }
+  }
+
+  if (missing.length) {
+    throw new Error(
+      `Answer key detected, but these answers are missing: ${missing.join(", ")}.`
+    );
   }
 
   return answerKey;
